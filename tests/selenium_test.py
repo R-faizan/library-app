@@ -11,7 +11,7 @@ if "--headless" in sys.argv:
 driver = webdriver.Chrome(options=opts)
 wait = WebDriverWait(driver, 15)
 title = f"Selenium Book {int(time.time())}"
-titles = lambda: [e.text for e in driver.find_elements(By.CLASS_NAME, "book-title")]
+titles = lambda: driver.execute_script("return [...document.querySelectorAll('.book-title')].map(e => e.textContent)")
 try:
     driver.get(URL)
     assert driver.title == "Library Book Manager"
