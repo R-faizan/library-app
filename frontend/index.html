@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Book Manager</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1 id="app-title">Library Book Manager</h1>
+<p class="sub">CSC418 Terminal Lab · Rai Faizan Qasim · FA23-BSE-154</p></header>
+<section class="infra">
+  <div><span>API container</span><strong id="container-id">...</strong></div>
+  <div><span>Database</span><strong id="db-engine">...</strong></div>
+</section>
+<main>
+  <form id="add-form">
+    <input id="title" placeholder="Book title" required>
+    <input id="author" placeholder="Author" required>
+    <button id="add-btn">Add Book</button>
+  </form>
+  <table id="books-table"><thead><tr><th>#</th><th>Title</th><th>Author</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="count" id="book-count"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function load() {
+  const books = await (await fetch('/api/books')).json();
+  $('rows').replaceChildren(...books.map(b => {
+    const tr = document.createElement('tr');
+    [b.id, b.title, b.author].forEach((v, i) => {
+      const td = tr.insertCell(); td.textContent = v;
+      td.className = ['', 'book-title', 'book-author'][i];
+    });
+    const btn = document.createElement('button');
+    btn.className = 'del'; btn.textContent = 'Delete';
+    btn.onclick = async () => { await fetch('/api/books/' + b.id, {method: 'DELETE'}); load(); };
+    tr.insertCell().append(btn);
+    return tr;
+  }));
+  $('book-count').textContent = 'Total books: ' + books.length;
+}
+$('add-form').onsubmit = async e => {
+  e.preventDefault();
+  await fetch('/api/books', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({title: $('title').value, author: $('author').value})});
+  e.target.reset(); load();
+};
+fetch('/api/info').then(r => r.json()).then(i => { $('container-id').textContent = i.container; $('db-engine').textContent = i.database; });
+load();
+</script>
+</body></html>
